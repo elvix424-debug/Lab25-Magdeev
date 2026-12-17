@@ -1,67 +1,77 @@
-﻿// using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
-// try
-// {
-//     Console.Write("Введите целое число: ");
-//     int number = int.Parse(Console.ReadLine() ?? "");
-//     Console.WriteLine($"Число: {number}");
-// }
-// catch (FormatException)
-// {
-//     Console.WriteLine("Ошибка: введите целое число");
-// }
+int count = ReadCount();
+List<int> scores = new List<int>();
+int errors = 0;
 
-// Console.WriteLine("Программа продолжает работу");
-
-
-// void AddScore(List<int> scores, int score)
-// {
-
-//     if (score < 0 || score > 100)
-//     {
-//         throw new ArgumentOutOfRangeException(nameof(score));
-//     }
-//     scores.Add(score);
-// }
-
-
-// List<int> testScores = new List<int>();
-
-// try
-// {
-//     AddScore(testScores, 80);
-//     AddScore(testScores, -5);
-//     AddScore(testScores, 90);
-// }
-// catch (ArgumentOutOfRangeException)
-// {
-//     Console.WriteLine("Ошибка: результат должен быть от 0 до 100");
-// }
-
-// Console.WriteLine($"Сохранено результатов: {testScores.Count}");
-
-
-
-try
+while (scores.Count < count)
 {
-    Console.Write("Введите целое число: ");
-    int number = int.Parse(Console.ReadLine() ?? "");
-    Console.WriteLine($"Число: {number}");
-}
-catch (FormatException)
-{
-    Console.WriteLine("Ошибка: введите целое число");
-}
-catch (OverflowException)
-{
-    Console.WriteLine("Ошибка: число вне диапазона int");
-}
-finally
-{
-    Console.WriteLine("Попытка ввода завершена");
+    try
+    {
+        Console.Write($"Результат {scores.Count + 1}: ");
+        int score = int.Parse(Console.ReadLine() ?? "");
+        AddScore(scores, score);
+        Console.WriteLine("Результат сохранён");
+    }
+    catch (FormatException)
+    {
+        errors++;
+        Console.WriteLine("Ошибка: введите целое число");
+    }
+    catch (OverflowException)
+    {
+        errors++;
+        Console.WriteLine("Ошибка: число вне диапазона int");
+    }
+    catch (ArgumentOutOfRangeException)
+    {
+        errors++;
+        Console.WriteLine("Ошибка: результат должен быть от 0 до 100");
+    }
+    finally
+    {
+        Console.WriteLine("Попытка ввода завершена");
+    }
 }
 
+Console.WriteLine(">>> Итоги ввода <<<");
+Console.WriteLine();
+Console.WriteLine($"Сохранено результатов: {scores.Count}");
+Console.WriteLine($"Ошибок ввода результатов: {errors}");
+Console.WriteLine("Результаты:");
 
+if (scores.Count == 0)
+{
+    Console.WriteLine("Список пуст");
+}
+
+for (int i = 0; i < scores.Count; i++)
+{
+    Console.WriteLine($"{i}: {scores[i]}");
+}
+
+int total = SumScores(scores);
+Console.WriteLine($"Сумма: {total}");
+
+if (scores.Count == 0)
+{
+    Console.WriteLine("Среднее не вычисляется: список пуст");
+}
+else
+{
+    Console.WriteLine($"Среднее: {(double)total / scores.Count}");
+}
+
+void AddScore(List<int> scores, int score)
+{
+    if (score < 0 || score > 100)
+    {
+        throw new ArgumentOutOfRangeException(
+            nameof(score), "Результат должен быть от 0 до 100");
+    }
+
+    scores.Add(score);
+}
 
 int ReadCount()
 {
@@ -79,12 +89,14 @@ int ReadCount()
     }
 }
 
-string input = "abc";
-if(int.TryParse(input, out int number))
+int SumScores(List<int> scores)
 {
-    Console.WriteLine($"Принято число: {number}");
-}
-else
-{
-    Console.WriteLine("Не удалось прочитать целое число");
+    int sum = 0;
+
+    foreach (int score in scores)
+    {
+        sum += score;
+    }
+
+    return sum;
 }
